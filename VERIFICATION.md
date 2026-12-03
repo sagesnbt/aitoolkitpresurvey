@@ -1,48 +1,40 @@
 # Verification record
 
-Verified November 23, 2026. This delivery contains a working static application, a local preview server, automated tests, and a GitHub Pages workflow. No public deployment or live Formspree submission was performed.
+Updated December 3, 2026. Participant codes were replaced by optional email linking, as requested. The delivery now contains two independent GitHub Pages projects, `ai-surgeons-pre-course` and `ai-surgeons-post-course`, each with its own `index.html`, runtime assets, tests, configuration, documentation and deployment workflow.
 
-## Automated checks
+## Automated and package checks
 
-`npm test` passes **22 tests** with Node.js 24.15.0. No dependencies or build installation are needed.
+All **48 tests pass in each standalone project** on Node.js 24.15.0, with no installed dependencies. JavaScript syntax checks pass. The shared test suite covers original survey requiredness, tools/scales/sliders/N/A, radial geometry/accessibility, optional demographics, conditional collaboration, escaped text, payloads and mocked submissions.
 
-- All initial choices and ten domain answers are unanswered, with independent current/future state.
-- Required Q1–Q6 validation; integer rating bounds; Q5-only literal `N/A`; optional Q7–Q8.
-- Five distinct tools maximum, exclusive no-recent-use option, and required trimmed Other text.
-- Readable stable payload fields, numeric values, explicit N/A, and unchanged submission metadata on deliberate retry.
-- Placeholder endpoint blocks any request. Mocked 2xx, 400, 500, 429, and network failures confirm success/failure semantics with no automatic retry.
-- Both charts use equally spaced tracks, the same center/order/colors/orientation, and radii proportional to ratings on a 0–10 mapping. N/A and unanswered values never create a recorded zero segment.
-- Chart labels, accessible descriptions, and decorative-chart hiding.
+Email-specific checks cover optional blank addresses, malformed email, configurable required-email branches, trimming/lowercasing without dot or plus-tag removal, independent pre/post state, and a valid address plus separate explicit permission for course follow-up. Collaboration contact permission is independent and never inferred from the survey email. Current payloads have `participant_email` and `course_followup_contact_permission`; no participant-code field or generator remains.
 
-JavaScript syntax checks pass. The local preview returns HTTP 200 at `/survey/`, exercising relative asset loading under a repository subpath.
+An independent audit confirmed that the original eight pre-course questions and their choices, examples, instructions and scales remain unchanged. Versions are `ai-surgeons-pre-course-3.0` and `ai-surgeons-post-course-2.0`.
+
+Each package was checked for the correct entry-point survey type, complete relative HTML/module dependencies, preserved configured public endpoint, optional-email setting, and a blank optional cross-survey URL. Each workflow publishes the nine runtime files plus generated `.nojekyll` and does not require the other project's HTML. ZIPs include the hidden workflow and all source/tests/docs; temporary QA files, response exports and `.Rhistory` are excluded.
 
 ## Browser checks
 
-Checked the actual app in the in-app browser at desktop width and **320px** mobile width:
+Browser checks used isolated temporary pre/post pages with synthetic data and mocked fetch. Those fixtures are outside the deliverables, contain no live endpoint, and were not published. No test email or response was sent to the live Formspree form.
 
-- Full welcome title, course link, Formspree notice, confidentiality reminder, and no preselected Q1/Q2 choices.
-- Incomplete answers show inline errors and move focus to the error summary.
-- Sixth tool selection is rejected with a visible explanation and count; no-recent-use clears other selections; Other reveals its required input.
-- Untouched sliders block Continue. Confirming the visible starting value records it deliberately. Keyboard arrows, pointer dragging, and numeric entry update the displayed response. Fractional entry is rejected.
-- Q5 N/A disables its slider, number input, and confirmation control; clearing N/A returns the domain to unanswered.
-- Q6 starts unanswered independently. Back navigation preserves ratings. Optional text can remain blank.
-- Review edits return to the chosen section; updated ratings appear in the previews and complete domain table. SVG data verified for ratings 3, 5, 6, 10 and N/A against expected radii.
-- Mobile profiles stack; desktop profiles sit side by side. A 320px DOM width check shows no horizontal overflow. Scale endpoint text is 14px and range/numeric controls have 44px heights.
-- The shipped placeholder endpoint gives an explicit unconfirmed-submission message, with all answers preserved.
+- Both standalone survey flows run under a repository-style subpath. The pre-course original items, two profiles and N/A remain intact; post-course retains repeated confidence/future interests, output controls and its single future-interest profile.
+- Either survey can reach review with a blank email and unchecked course follow-up. A pre-course mock payload explicitly contained blank email, false follow-up permission and no old code field.
+- Requesting follow-up without an address shows an inline error; unchecking that optional request permits completion. Invalid entered email shows an error; a valid address permits continuation and review editing.
+- Mixed-case pre-course email and the same lowercase post-course address produced equal normalized `participant_email` values with the plus tag preserved. No email appears in either URL.
+- The post-course email and permissions start empty/unchecked rather than transferring values from pre-course. A pre-course follow-up opt-in did not opt into collaboration. A post-course collaboration opt-in did not opt into course follow-up; its alternative collaboration email could remain blank.
+- Pending submission disables duplicate clicks/navigation. Mocked 500 failures preserved answers; explicit mocked 200 retries confirmed success. The post-course retry retained an identical email/permission payload and submission metadata, with two deliberately dispatched requests total. Success retained profiles/table/print access.
+- At **320px mobile width**, email controls and review navigation fit without horizontal overflow; email input height was about 54px. Keyboard Tab moved from email to the follow-up checkbox; Space toggled the checkbox and its conditional requirement label. Error focus and accessible labels/descriptions were inspected.
 
-A separate temporary local QA fixture used the unchanged application files with a **mocked fetch** and a synthetic endpoint. It is outside the delivered source and was never connected to Formspree. In that fixture, pending submission disabled the Submit and navigation controls and dispatched one request. A mocked 500 preserved the answers without retrying; an explicit retry followed by a mocked 200 showed success and retained profiles/table/print access. No real responses were transmitted.
+## Privacy, print and limits
 
-## Print and verification limits
+The UI states that email identifies responses, is sent privately with answers through Formspree, and is not published by this app. Course follow-up and collaboration use separate unchecked permissions. A different collaboration contact email is optional; permitted collaboration contact may use the survey email without copying it into another answer. Neither permission authorizes public sharing or research participation.
 
-The Print / save as PDF control invokes the browser print action. The print stylesheet hides navigation, submission controls, and optional prose responses; it includes both profiles, course title, full domain rating table, N/A, scale anchors, and the interpretation notice. A synthetic fixture rendered with that same print stylesheet was visually inspected for clipping and overlap. Native print-dialog/PDF pagination could not be fully inspected through the available in-app browser; confirm the final PDF on the launch browser.
+No analytics, persistent response storage, response logging, public dashboard or automatic invitation/reminder sender is included. Email/contact review sections are excluded from the participant profile printout. Existing radial/print layouts are retained; native PDF pagination, a physical phone touch test and a full screen-reader walkthrough remain launch checks.
 
-Pointer dragging, keyboard, and responsive viewport behavior were verified. A physical iOS/Android touchscreen and a screen-reader walkthrough were not available. Native range controls, explicit labels/descriptions, focus styling, live rating announcements, a text table, and reduced-motion support are included.
+## Before sharing the public links
 
-## Remaining launch setup
+1. Extract and upload each complete package's contents to its own repository, replacing the old workflow where applicable. Use each package's [DEPLOYMENT.md](DEPLOYMENT.md) and README. This update has not changed or deployed either GitHub repository.
+2. Confirm each active Formspree endpoint, recipients, spam/CAPTCHA and domain configuration. Perform clearly labeled synthetic pre/post submissions from the final public URLs; verify all original values, type/timepoint/version, optional email, both permissions, dashboard receipt and intended notifications. **Live receipt and delivery remain unverified.**
+3. Check each published root URL and refresh it on a phone; confirm physical touch and final PDF output. Exclude launch/test responses from evaluation.
+4. Before collection for publication, confirm participant information, consent wording/process and institutional review requirements for identifiable email linkage. Review [SURVEY_REVIEW.md](SURVEY_REVIEW.md), [DATA_DICTIONARY.md](DATA_DICTIONARY.md) and [EVALUATION_PLAN.md](EVALUATION_PLAN.md).
 
-1. Set the one `FORMSPREE_ENDPOINT` value in `config.js` to the real, activated form endpoint. Check recipients, spam/CAPTCHA settings, submission limits, and any domain restrictions.
-2. Publish the folder contents as a repository root using the included GitHub Pages workflow or the README's branch instructions. No repository or hosting destination was supplied for this delivery.
-3. From the final published URL, perform a clearly labeled synthetic end-to-end submission and verify the complete fields, original numeric/N/A values, Formspree dashboard receipt, and intended notifications. **Dashboard receipt and email delivery are unverified.**
-4. Check the published URL and refresh on a phone, print/save the final profiles to PDF, and confirm physical touch behavior before sharing with participants.
-
-The supplied survey source was the Word document named in the request. No PDF or reference sketch was supplied. All eight questions, answer choices, domain examples, and anchors were preserved from the Word document; Q5's past-30-days instruction follows the controlling implementation request. No additional survey questions or scores were added.
+Email matching is a private analysis step using unique normalized addresses at both timepoints. Blank, unmatched or ambiguous records remain unpaired; do not infer aliases or matches from names/demographics. Use a restricted linkage/permission roster and separate analysis IDs. Older code-based records do not automatically match the new email scheme. The app makes no competence, clinical-benefit or causal-effect claim and computes no overall aptitude or improvement score.

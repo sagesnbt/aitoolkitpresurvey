@@ -5,6 +5,7 @@ import {
   endpointConfigured, buildPayload, submitSurvey
 } from '../model.js';
 import { domains, SURVEY_VERSION } from '../survey-data.js';
+import { REQUIRE_PARTICIPANT_EMAIL } from '../config.js';
 
 const domainKeys = [
   'surgical_intraoperative', 'clinical_outside_or', 'research',
@@ -15,6 +16,7 @@ const endpoint = 'https://formspree.io/f/abcdefgh';
 
 function completedAnswers() {
   const answers = createAnswers();
+  answers.participantEmail = 'synthetic@example.org';
   answers.experience = 'not_yet_used';
   answers.confidence = 1;
   answers.tools = ['none'];
@@ -127,7 +129,7 @@ test('optional answers can remain empty, and a fully answered survey validates',
   assert.equal(answers.project, '');
   assert.equal(answers.comments, '');
   assert.deepEqual(validateAll(answers), {});
-  assert.equal(Object.keys(validateAll(createAnswers())).length, 14);
+  assert.equal(Object.keys(validateAll(createAnswers())).length, REQUIRE_PARTICIPANT_EMAIL ? 15 : 14);
 });
 
 test('payload preserves stable fields, independent numeric ratings, explicit N/A, and source labels', () => {
@@ -160,7 +162,10 @@ test('payload preserves stable fields, independent numeric ratings, explicit N/A
   assert.deepEqual(answers, before);
   assert.equal(Object.keys(payload).filter(key => key.startsWith('current_use_')).length, 5);
   assert.equal(Object.keys(payload).filter(key => key.startsWith('future_interest_')).length, 5);
-  assert.equal(Object.keys(payload).some(key => /coordinate|image|score|email|name|patient/i.test(key)), false);
+  assert.equal(payload.participant_email, 'synthetic@example.org');
+  assert.equal(payload.course_followup_contact_permission, false);
+  assert.equal('email' in payload, false);
+  assert.equal(Object.keys(payload).some(key => /coordinate|image|score|name|patient/i.test(key)), false);
 });
 
 test('payload excludes stale Other text and rejects any incomplete required answer', () => {

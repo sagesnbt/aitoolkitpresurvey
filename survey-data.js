@@ -1,4 +1,7 @@
-export const SURVEY_VERSION = 'ai-surgeons-pre-course-1.0';
+export const PRE_SURVEY_VERSION = 'ai-surgeons-pre-course-3.0';
+export const POST_SURVEY_VERSION = 'ai-surgeons-post-course-2.0';
+export const SURVEY_VERSION = PRE_SURVEY_VERSION;
+export const surveyVersion = (type = 'pre') => type === 'post' ? POST_SURVEY_VERSION : PRE_SURVEY_VERSION;
 export const COURSE_TITLE = 'Building Your AI Toolkit: A Hands-On AI Course for Surgeons';
 export const COURSE_URL = 'https://www.sages.org/course-info/?courseID=97';
 
@@ -42,3 +45,63 @@ export const questions = {
 export const projectInstruction = 'Optional. Briefly describe the problem you addressed, what you created or implemented, and any results. Please indicate whether you would be interested in sharing it during the course.';
 export const commentsInstruction = 'Optional. Please share any additional learning goals, topics you would like covered, or needs that would help you participate fully.';
 export const profileExplanation = 'These profiles show your current use and future learning interests. They are not a skills assessment or a measured post-course outcome.';
+
+// Proposed additions for course-director review. Original eight questions above are unchanged.
+export const demographicFields = [
+  { key: 'age_range', label: 'What is your age range?', options: [
+    ['under_30', 'Under 30'], ['30_39', '30–39'], ['40_49', '40–49'], ['50_59', '50–59'],
+    ['60_69', '60–69'], ['70_plus', '70 or older'], ['prefer_not_to_answer', 'Prefer not to answer']
+  ] },
+  { key: 'gender', label: 'How do you describe your gender?', otherKey: 'gender_description', otherWhen: 'self_describe', options: [
+    ['woman', 'Woman'], ['man', 'Man'], ['nonbinary', 'Nonbinary'], ['self_describe', 'Prefer to self-describe'],
+    ['prefer_not_to_answer', 'Prefer not to answer']
+  ] },
+  { key: 'professional_role', label: 'What is your current professional role or training stage?', otherKey: 'role_other', otherWhen: 'other', options: [
+    ['resident', 'Resident'], ['fellow', 'Fellow'], ['attending_surgeon', 'Attending surgeon'],
+    ['medical_student', 'Medical student'], ['retired_surgeon', 'Retired surgeon'], ['other', 'Other'],
+    ['prefer_not_to_answer', 'Prefer not to answer']
+  ] },
+  { key: 'practice_years', label: 'How many years have you been in independent surgical practice?', options: [
+    ['still_in_training', 'Still in training'], ['under_5', 'Fewer than 5 years'], ['5_9', '5–9 years'],
+    ['10_19', '10–19 years'], ['20_29', '20–29 years'], ['30_plus', '30 or more years'],
+    ['not_applicable', 'Not applicable'], ['prefer_not_to_answer', 'Prefer not to answer']
+  ] },
+  { key: 'surgical_specialty', label: 'What is your surgical specialty or subspecialty?', otherKey: 'specialty_other', otherWhen: 'other', options: [
+    ['general_surgery', 'General surgery'], ['minimally_invasive_bariatric', 'Minimally invasive or bariatric surgery'],
+    ['colorectal', 'Colorectal surgery'], ['surgical_oncology', 'Surgical oncology'],
+    ['breast_endocrine', 'Breast or endocrine surgery'], ['cardiothoracic', 'Cardiothoracic surgery'],
+    ['vascular', 'Vascular surgery'], ['pediatric', 'Pediatric surgery'], ['transplant', 'Transplant surgery'],
+    ['trauma_acute_care', 'Trauma or acute care surgery'], ['urology', 'Urology'],
+    ['orthopaedic', 'Orthopaedic surgery'], ['neurosurgery', 'Neurosurgery'], ['plastic', 'Plastic surgery'],
+    ['otolaryngology', 'Otolaryngology'], ['other', 'Other'], ['not_yet_specialized', 'Not yet specialized'],
+    ['prefer_not_to_answer', 'Prefer not to answer']
+  ] },
+  { key: 'practice_setting', label: 'What best describes your practice setting?', otherKey: 'setting_other', otherWhen: 'other', options: [
+    ['academic', 'Academic'], ['community', 'Community'], ['mixed', 'Mixed academic and community'],
+    ['other', 'Other'], ['not_applicable', 'Not applicable'], ['prefer_not_to_answer', 'Prefer not to answer']
+  ] }
+];
+export const collaborationOptions = [['yes', 'Yes'], ['maybe', 'Maybe'], ['no', 'No']];
+export const outputOptions = [
+  ['prototype', 'Prototype'], ['automation', 'Automation'], ['analysis', 'Analysis'],
+  ['educational_resource', 'Educational resource'], ['project_plan', 'Project plan'],
+  ['other', 'Other'], ['no_output_yet', 'No output yet (select this option only)']
+];
+export const outputStatusOptions = [
+  ['planned', 'Planned'], ['started', 'Started'], ['working_prototype', 'Working prototype'],
+  ['usable_output', 'Usable output'], ['no_output_yet', 'No output yet'], ['not_applicable', 'Not applicable']
+];
+export const workModeOptions = [
+  ['individual', 'Individual'], ['collaborative', 'Collaborative'], ['both', 'Both individual and collaborative'],
+  ['not_applicable', 'Not applicable — I did not undertake hands-on work']
+];
+export const postQuestions = {
+  activity: 'What hands-on activity or project did you undertake during the course?',
+  outputs: 'What tangible outputs did you create during the course?',
+  output_other: 'Other output — please describe',
+  status: 'What is the current status of your course output or project?',
+  work_mode: 'Was your hands-on work individual or collaborative?',
+  next_steps: 'What are your intended next steps after the course?',
+  support_needs: 'What support, skills, or resources would help you take those next steps?',
+  feedback: 'What feedback would you like to share about the course?'
+};

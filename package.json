@@ -1,6 +1,6 @@
 {
-  "name": "ai-surgeons-pre-course-survey",
-  "version": "1.0.0",
+  "name": "ai-surgeons-pre-course",
+  "version": "3.0.0",
   "private": true,
   "type": "module",
   "scripts": {

@@ -124,7 +124,14 @@ test('profiles expose human-readable labels and separately referenced accessible
     assert.equal(root.role, 'img');
     assert.equal(root['aria-labelledby'], `${prefix}-title ${prefix}-desc`);
     assert.ok(svg.includes(`<title id="${prefix}-title">${expectedTitle}</title>`));
-    assert.match(svg, new RegExp(`<desc id="${prefix}-desc">[^<]*Five independent spokes[^<]*1 to 10[^<]*table below[^<]*N/A[^<]*</desc>`));
+    const desc = svg.match(new RegExp(`<desc id="${prefix}-desc">([^<]*)</desc>`))?.[1];
+    assert.match(desc, /Five independent spokes.*1 to 10.*table below/);
+    if (prefix === 'current') assert.match(desc, /N\/A.*unfilled/);
+    else {
+      assert.doesNotMatch(desc, /N\/A/);
+      assert.match(desc, /interest/i);
+      assert.match(desc, /not.*skill/i);
+    }
     for (const domain of domains) assert.ok(svg.includes(`>${domain.short}</tspan>`));
     assert.equal([...svg.matchAll(/<circle\b[^>]*fill="none"/g)].length, 5, 'subtle circular guide levels are present');
   }
