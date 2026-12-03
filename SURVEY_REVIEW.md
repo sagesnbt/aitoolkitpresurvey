@@ -15,7 +15,7 @@ The section introduction reads: “These details help describe who the course re
 | What is your current professional role or training stage? | Resident; Fellow; Attending surgeon; Medical student; Retired surgeon; Other; Prefer not to answer. Optional Please specify for Other |
 | How many years have you been in independent surgical practice? | Still in training; Fewer than 5 years; 5–9 years; 10–19 years; 20–29 years; 30 or more years; Not applicable; Prefer not to answer |
 | What is your surgical specialty or subspecialty? | General surgery; Minimally invasive or bariatric surgery; Colorectal surgery; Surgical oncology; Breast or endocrine surgery; Cardiothoracic surgery; Vascular surgery; Pediatric surgery; Transplant surgery; Trauma or acute care surgery; Urology; Orthopaedic surgery; Neurosurgery; Plastic surgery; Otolaryngology; Other; Not yet specialized; Prefer not to answer. Optional Please specify for Other |
-| What best describes your practice setting? | Academic; Community; Mixed academic and community; Other; Not applicable; Prefer not to answer. Optional Please specify for Other |
+| Which option best describes your current practice setting? | Academic / university-based; Community-based; Private practice; Mixed practice settings; Other — please specify; Not currently in clinical practice; Prefer not to answer. Optional Other practice setting field |
 
 Review the age/practice-year bands, inclusiveness and relevance of specialty/role choices, and whether the proposed single-select specialty is appropriate for this cohort. The app asks for no employer, exact location, or date of birth. Small combinations of these categories can still be identifying; keep reporting safeguards in place.
 
@@ -87,7 +87,7 @@ The welcome explains: “Confidence and learning interests are self-reported. Th
 These are identified as repeated measures, distinct from the newly drafted output questions:
 
 1. **How confident are you in your ability to use AI tools effectively for professional tasks?** Five choices in the same order: Not at all confident; Slightly confident; Moderately confident; Very confident; Extremely confident. Numeric coding remains 1–5. A response is required and is not preselected.
-2. **How interested are you in learning to use or build AI tools in each of the following areas?** Five independent integer 1–10 ratings, with the same order, examples, and anchors as pre-course Q6: **1 = Not at all interested; 10 = Extremely interested**. The existing five domains are Surgical and intraoperative work; Clinical work outside the OR; Research; Education and communication; Entrepreneurship and new ventures. Existing-tool use and creating new tools are both included. All five require a deliberate choice/confirmation; no N/A is added.
+2. **How interested are you in learning to use or build AI tools in each of the following areas?** Five independent integer 1–10 ratings, with the same order, examples, and anchors as pre-course Q7 (formerly Q6): **1 = Not at all interested; 10 = Extremely interested**. The existing five domains are Surgical and intraoperative work; Clinical work outside the OR; Research; Education and communication; Entrepreneurship and new ventures. Existing-tool use and creating new tools are both included. All five require a deliberate choice/confirmation; no N/A is added.
 
 No post-course past-30-days current-use measure is added. The post-course profile shows reported future learning interests only and is not a skills or improvement assessment.
 
@@ -113,3 +113,15 @@ The optional email/course-follow-up and collaboration section follow these quest
 Both welcome screens explain that Formspree sends responses to the course directors only when Submit is selected; they retain the instruction not to enter patient-identifying or confidential information. Email identifies responses, stays private, and is not published by the app. Responses are not promised to be anonymous. Answers remain in memory in the active tab and clear on closing/refreshing. No contact permission authorizes a public forum or publication.
 
 Before publishing either standalone site, directors should review the wording/choices, optional email, distinct contact-permission scopes, and handling of identifiable linkage, demographics, and free text. Before collection for publication, complete the participant-information/consent/institutional-review decisions above. Technical tests and mocked submissions do not constitute content validation, research approval, or verification of live Formspree receipt. Neither standalone package has been deployed or live-submitted by this update.
+
+## Requested pre-course 3.1 changes
+
+Question 5 is inserted after the existing primary-learning-goal question on Your Starting Point. It is optional, with a five-row multiline textbox and submission key `practice_ai_wish`.
+
+**What’s one thing in your practice you wish AI could take off your plate?**
+
+*Think of something that makes you say, “There has to be a better way to do this.”*
+
+Current use, future interests, project/workflow and additional comments become visible Questions 6, 7, 8 and 9. Only their visible numbers change; original prompts, scales, choices and response keys are retained.
+
+The existing practice-setting question is replaced in place with the choices listed above. Its Other description remains optional. Review shows Not provided when the question or an active Other description is blank. The new canonical payload keys and legacy aliases refer to this one question; no duplicate practice-setting item is created.

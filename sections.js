@@ -1,4 +1,4 @@
-import { demographicFields, collaborationOptions, outputOptions, outputStatusOptions, workModeOptions, postQuestions } from './survey-data.js';
+import { demographicFields, collaborationOptions, outputOptions, outputStatusOptions, workModeOptions, postQuestions, questions, practiceWishInstruction } from './survey-data.js';
 import { normalizeParticipantEmail } from './model.js';
 import { REQUIRE_PARTICIPANT_EMAIL } from './config.js';
 
@@ -9,6 +9,10 @@ const error = (key, errors) => `<p class="field-error" id="${key}-error"${errors
 const choiceLabel = (options, key) => options.find(option => option[0] === key)?.[1] || 'Not provided';
 const row = (label, value) => `<div><dt>${e(label)}</dt><dd class="preserve-lines">${e(value || 'Not provided')}</dd></div>`;
 const optionTags = (options, value, placeholder) => `<option value="">${placeholder}</option>${options.map(([key, label]) => `<option value="${key}"${value === key ? ' selected' : ''}>${label}</option>`).join('')}`;
+
+export function practiceWishMarkup(answers) {
+  return `<div class="text-question practice-wish"><label for="practice-ai-wish"><span class="question-number">Question 5 · Optional</span>${questions.practiceWish}</label><p class="field-hint" id="practice-ai-wish-hint"><em>${practiceWishInstruction}</em></p><textarea id="practice-ai-wish" name="practice_ai_wish" rows="5" aria-describedby="practice-ai-wish-hint" autocomplete="off">${e(answers.practiceAiWish)}</textarea></div>`;
+}
 
 export function participantEmailMarkup(answers, errors, post = false) {
   const required = REQUIRE_PARTICIPANT_EMAIL || answers.courseFollowupPermission;
@@ -24,8 +28,8 @@ export function demographicsMarkup(answers, errors) {
   return `<p class="eyebrow">About you · Optional</p><h1 id="step-heading" tabindex="-1">A little professional context</h1><p class="section-intro">These details help describe who the course reaches. Every item is optional. You can leave all of them blank, or choose Prefer not to answer. Please leave out employer names and exact locations.</p>
     <div class="demographic-grid">${demographicFields.map(field => {
       const id = `demographic_${field.key}`, value = answers.demographics[field.key];
-      return `<div class="form-field"><label for="${id}">${field.label} <span class="optional-tag">Optional</span></label><select id="${id}" name="${id}" data-section="demographics" data-key="${field.key}" aria-describedby="${id}-error"${errors[id] ? ' aria-invalid="true"' : ''}>${optionTags(field.options, value, 'Skip this question')}</select>${error(id, errors)}
-        ${field.otherKey ? `<div class="conditional-field" id="demographic-extra-${field.key}"${value === field.otherWhen ? '' : ' hidden'}><label for="demographic_${field.otherKey}">${field.key === 'gender' ? 'Self-description' : 'Please specify'} <span class="optional-tag">Optional</span></label><input type="text" id="demographic_${field.otherKey}" name="demographic_${field.otherKey}" data-section="demographics" data-key="${field.otherKey}" value="${e(answers.demographics[field.otherKey])}" autocomplete="off"></div>` : ''}</div>`;
+      return `<div class="form-field"><label for="${id}">${field.label} <span class="optional-tag">Optional</span></label><select id="${id}" name="${field.key === 'practice_setting' ? 'practice_setting' : id}" data-section="demographics" data-key="${field.key}" aria-describedby="${id}-error"${errors[id] ? ' aria-invalid="true"' : ''}>${optionTags(field.options, value, 'Skip this question')}</select>${error(id, errors)}
+        ${field.otherKey ? `<div class="conditional-field" id="demographic-extra-${field.key}"${value === field.otherWhen ? '' : ' hidden'}><label for="demographic_${field.otherKey}">${field.key === 'gender' ? 'Self-description' : field.key === 'practice_setting' ? 'Other practice setting' : 'Please specify'} <span class="optional-tag">Optional</span></label><input type="text" id="demographic_${field.otherKey}" name="${field.key === 'practice_setting' ? 'practice_setting_other' : `demographic_${field.otherKey}`}" data-section="demographics" data-key="${field.otherKey}" value="${e(answers.demographics[field.otherKey])}" autocomplete="off"></div>` : ''}</div>`;
     }).join('')}</div>${participantEmailMarkup(answers, errors)}`;
 }
 export function collaborationDetailsMarkup(answers, errors) {
@@ -58,7 +62,11 @@ export function outputsMarkup(answers, errors) {
     <p class="privacy-reminder">Please do not include patient-identifying or confidential information.</p>`;
 }
 export function demographicSummary(answers) {
-  return `<dl>${demographicFields.map(field => row(field.label, choiceLabel(field.options, answers.demographics[field.key]) + (field.otherKey && answers.demographics[field.key] === field.otherWhen && answers.demographics[field.otherKey].trim() ? ` — ${answers.demographics[field.otherKey]}` : ''))).join('')}</dl>`;
+  return `<dl>${demographicFields.map(field => {
+    const activeOther = field.otherKey && answers.demographics[field.key] === field.otherWhen;
+    if (field.key === 'practice_setting') return row(field.label, choiceLabel(field.options, answers.demographics[field.key])) + (activeOther ? row('Practice setting — Other details', answers.demographics[field.otherKey].trim()) : '');
+    return row(field.label, choiceLabel(field.options, answers.demographics[field.key]) + (activeOther && answers.demographics[field.otherKey].trim() ? ` — ${answers.demographics[field.otherKey]}` : ''));
+  }).join('')}</dl>`;
 }
 export function collaborationSummary(answers) {
   const c = answers.collaboration, active = ['yes', 'maybe'].includes(c.interest);

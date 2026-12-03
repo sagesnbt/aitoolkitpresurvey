@@ -44,7 +44,7 @@ Supplying email alone gives no contact permission. Contact only within the relev
 
 Report counts and denominators for every result. For categorical demographics, tools, goals, output types, status, and work mode, use counts and percentages with the relevant respondent denominator. For multiselect tools and output types, explain that percentages can sum above 100%. Do not treat an unselected tool as proof the participant has never used it: Q3 asks for up to five recently frequent tools.
 
-Treat the confidence item and 1–10 interest/use ratings as ordered self-reports. Show category distributions and median/interquartile range where helpful, retaining the exact scale anchors. Report Q5 `N/A` separately and exclude it from numeric summaries; it is not zero. Analyze five domains individually rather than averaging them into a new score.
+Treat the confidence item and 1–10 interest/use ratings as ordered self-reports. Show category distributions and median/interquartile range where helpful, retaining the exact scale anchors. Report current-use Q6 `N/A` separately and exclude it from numeric summaries; it is not zero. Analyze five domains individually rather than averaging them into a new score.
 
 For valid paired confidence and each interest domain, show pre/post distributions and paired transitions or counts whose responses were higher, unchanged, or lower. Describe these as changes in reported confidence or interest. If numerical paired differences are shown, identify them as descriptive score differences on the original scale, with no assumption of equal clinical meaning between adjacent values. Do not call reduced interest a worse outcome; it may reflect changed priorities.
 
@@ -56,7 +56,7 @@ Optionally code activity, support, next-step, and feedback text using a document
 
 ## Missingness and small groups
 
-Distinguish optional blank responses, explicit `Prefer not to answer`, structural fields absent from a survey type, Q5 `N/A`, and invalid records. Do not impute skipped demographics or silently convert missing to a negative answer. Required browser controls reduce missingness among completed app submissions but do not make all incoming Formspree records valid. Report item-level missingness and the number of complete pairs for each comparison.
+Distinguish optional blank responses, explicit `Prefer not to answer`, structural fields absent from a survey type, current-use Q6 `N/A`, and invalid records. Do not impute skipped demographics or silently convert missing to a negative answer. Required browser controls reduce missingness among completed app submissions but do not make all incoming Formspree records valid. Report item-level missingness and the number of complete pairs for each comparison.
 
 Participation and providing email are voluntary. Respondents, paired respondents, and nonrespondents may differ. If counts and disclosure risk allow, describe baseline differences between paired and pre-only respondents. Without a reliable eligible-attendee denominator, report counts rather than claiming a course response rate. Report loss to follow-up and its possible effect on paired findings.
 
@@ -67,3 +67,7 @@ Set a small-cell disclosure rule before reporting; a possible starting rule is t
 State the setting, dates, recruitment, voluntary participation, wording/versions, timepoints, missingness, pairing rules, and exclusions. Report the observed cohort, not all surgeons. Discuss self-selection, nonresponse, unmatched records, email errors/shared addresses/alias differences or normalization collisions, response-shift and recall/social-desirability effects, no comparison group, immediate follow-up, and unverified outputs.
 
 Use language such as “Among matched respondents, self-reported confidence was higher immediately after the course.” Do not claim validated competence, sustained behavior change, clinical benefit, or a causal effect. Retain the distinction between interest, confidence, past-30-days use, and course outputs throughout tables, figures, and the manuscript. No analysis or publication is performed automatically by this application.
+
+## Optional practice priorities and updated practice setting
+
+The new pre-course `practice_ai_wish` narrative may be summarized as descriptive themes after private review/redaction of potentially identifying or confidential text. Report its optional missingness; do not treat blank answers as absence of a practice need or derive an aptitude score. The existing setting item is revised, not duplicated. Use `practice_setting` once in analysis; `demographic_practice_setting` is a compatibility alias. Similarly, `practice_setting_other` and its legacy alias are one conditional narrative. Compare historical setting categories only with explicit version-aware mapping; the new non-clinical-practice category is not automatically equivalent to historical Not applicable.

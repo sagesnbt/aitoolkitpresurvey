@@ -7,7 +7,7 @@ import { REQUIRE_PARTICIPANT_EMAIL } from './config.js';
 export function createAnswers(type = 'pre') {
   return { experience: null, confidence: null, tools: [], other: '', goal: null,
     current: Object.fromEntries(domains.map(d => [d.key, null])),
-    future: Object.fromEntries(domains.map(d => [d.key, null])), project: '', comments: '',
+    future: Object.fromEntries(domains.map(d => [d.key, null])), project: '', comments: '', practiceAiWish: '',
     participantEmail: '', courseFollowupPermission: false,
     demographics: { age_range: '', gender: '', gender_description: '', professional_role: '', role_other: '',
       practice_years: '', surgical_specialty: '', specialty_other: '', practice_setting: '', setting_other: '' },
@@ -146,6 +146,7 @@ export function buildPayload(answers, metadata, type = 'pre', requireEmail = REQ
       selected_tools: answers.tools.map(key => optionText(toolOptions, key)),
       other_tool: answers.tools.includes('other') ? text(answers.other) : '',
       primary_learning_goal: optionText(goalOptions, answers.goal), primary_learning_goal_key: answers.goal,
+      practice_ai_wish: text(answers.practiceAiWish),
       project_description: text(answers.project), additional_comments: text(answers.comments)
     });
     for (const d of domains) payload[`current_use_${d.key}`] = answers.current[d.key];
@@ -154,6 +155,9 @@ export function buildPayload(answers, metadata, type = 'pre', requireEmail = REQ
       payload[`demographic_${field.key}`] = demographic[field.key] || '';
       if (field.otherKey) payload[`demographic_${field.otherKey}`] = demographic[field.key] === field.otherWhen ? text(demographic[field.otherKey]) : '';
     }
+    // Canonical names plus legacy aliases for existing exports; these represent the same two variables.
+    payload.practice_setting = payload.demographic_practice_setting;
+    payload.practice_setting_other = payload.demographic_setting_other;
   }
   const collaboration = answers.collaboration || {};
   const active = ['yes', 'maybe'].includes(collaboration.interest);

@@ -2,7 +2,7 @@ import { FORMSPREE_ENDPOINT, POST_FORMSPREE_ENDPOINT, REQUIRE_PARTICIPANT_EMAIL,
 import { COURSE_TITLE, experienceOptions, confidenceOptions, toolOptions, goalOptions, domains, questions, projectInstruction, commentsInstruction, profileExplanation, demographicFields } from './survey-data.js';
 import { createAnswers, toggleTool, toggleOutput, isRating, validateStep, validateAll, buildPayload, submitSurvey } from './model.js';
 import { profileSvg } from './charts.js';
-import { demographicsMarkup, collaborationMarkup, collaborationDetailsMarkup, outputsMarkup, outputControlsMarkup, demographicSummary, collaborationSummary, outputSummary, emailSummary } from './sections.js';
+import { demographicsMarkup, collaborationMarkup, collaborationDetailsMarkup, outputsMarkup, outputControlsMarkup, demographicSummary, collaborationSummary, outputSummary, emailSummary, practiceWishMarkup } from './sections.js';
 
 const app = document.querySelector('#app');
 const surveyType = document.body.dataset.surveyType === 'post' ? 'post' : 'pre';
@@ -29,7 +29,7 @@ function welcome() {
   return `<main id="main" class="welcome" tabindex="-1">
     <div class="welcome-copy"><p class="eyebrow">${isPost ? 'Reflect on your hands-on course' : 'A starting point for your course'}</p><h1>${COURSE_TITLE}</h1>
       <p class="subtitle">${surveyName}</p><p class="welcome-intro">${isPost ? 'Share your experience, the work you undertook, and what you would like to explore next.' : 'Help us tailor the course to your experience and goals. No prior coding experience is required.'}</p>
-      <button class="button primary" data-action="start">Begin ${isPost ? 'post-course' : 'pre-course'} survey</button><p class="small-note">${isPost ? 'Confidence, interests, and immediate course outputs' : 'The original 8 questions, plus optional participant details'}</p>
+      <button class="button primary" data-action="start">Begin ${isPost ? 'post-course' : 'pre-course'} survey</button><p class="small-note">${isPost ? 'Confidence, interests, and immediate course outputs' : '9 questions, plus optional participant details'}</p>
       ${otherUrl ? `<p class="other-survey-link"><a href="${esc(otherUrl)}">${isPost ? 'Looking for the pre-course survey?' : 'Finished the course? Open the post-course survey.'}</a></p>` : ''}
     </div>
     <aside class="welcome-art" aria-label="The five survey domains"><p class="eyebrow">Your work. Your possibilities.</p>${profileSvg(null, 'welcome', true)}
@@ -54,11 +54,11 @@ function toolsMarkup() {
     <div class="other-field"${answers.tools.includes('other') ? '' : ' hidden'}><label for="other">Other AI tool <span class="required-word">(required)</span></label><input id="other" name="other" type="text" value="${esc(answers.other)}" autocomplete="off" ${description('other')}>${errorFor('other')}</div>`;
 }
 function experienceStep() {
-  return `<p class="eyebrow">Your starting point</p><h1 id="step-heading" tabindex="-1">A little about your experience</h1><p class="section-intro">Tell us how AI fits into your work today, and what brings you here. All four questions are required.</p>
+  return `<p class="eyebrow">Your starting point</p><h1 id="step-heading" tabindex="-1">A little about your experience</h1><p class="section-intro">Tell us how AI fits into your work today, and what brings you here. Questions 1–4 are required. Question 5 is optional.</p>
     <fieldset id="experience-field">${questionHeader(1, 'experience', 'Select the highest level you can comfortably perform.')}<div class="option-stack">${radioOptions('experience', experienceOptions)}</div>${errorFor('experience')}</fieldset>
     <fieldset id="confidence-field">${questionHeader(2, 'confidence', 'Select one.')}<div class="confidence-grid">${confidenceOptions.map((label, i) => `<label class="confidence-option"><input type="radio" name="confidence" value="${i + 1}" required${checked(answers.confidence === i + 1)} ${description('confidence', 'confidence-hint')}><span><b>${i + 1}</b>${label}</span></label>`).join('')}</div>${errorFor('confidence')}</fieldset>
     <fieldset id="tools-field">${questionHeader(3, 'tools', 'Select up to five. If you have used fewer than five, select all that apply. The no-recent-use option must be selected on its own.')}<div id="tools-controls">${toolsMarkup()}</div>${errorFor('tools')}</fieldset>
-    <fieldset id="goal-field">${questionHeader(4, 'goal', 'Select one, even if both interest you.')}<div class="option-stack">${radioOptions('goal', goalOptions)}</div>${errorFor('goal')}</fieldset>`;
+    <fieldset id="goal-field">${questionHeader(4, 'goal', 'Select one, even if both interest you.')}<div class="option-stack">${radioOptions('goal', goalOptions)}</div>${errorFor('goal')}</fieldset>${practiceWishMarkup(answers)}`;
 }
 function postConfidenceStep() {
   return `<p class="eyebrow">Confidence · Repeated pre-course measure</p><h1 id="step-heading" tabindex="-1">Reflect on your confidence</h1><p class="section-intro">This is the same professional-confidence question used before the course. Your response is self-reported.</p><fieldset id="confidence-field"><legend>${questions.confidence}</legend><p class="field-hint" id="confidence-hint">Select one.</p><div class="confidence-grid">${confidenceOptions.map((label,i)=>`<label class="confidence-option"><input type="radio" name="confidence" value="${i+1}" required${checked(answers.confidence === i+1)} ${description('confidence','confidence-hint')}><span><b>${i+1}</b>${label}</span></label>`).join('')}</div>${errorFor('confidence')}</fieldset>`;
@@ -79,15 +79,15 @@ function ratingCard(domain, group) {
 }
 function ratingsStep(group) {
   const current = group === 'current';
-  return `<p class="eyebrow">${isPost ? 'Future interests · Repeated pre-course measure' : `Question ${current ? '5' : '6'} · ${current ? 'Current AI use' : 'Future learning interests'}`}</p><h1 id="step-heading" tabindex="-1">${current ? 'Where are you now?' : 'Where would you like to go?'}</h1>
+  return `<p class="eyebrow">${isPost ? 'Future interests · Repeated pre-course measure' : `Question ${current ? '6' : '7'} · ${current ? 'Current AI use' : 'Future learning interests'}`}</p><h1 id="step-heading" tabindex="-1">${current ? 'Where are you now?' : 'Where would you like to go?'}</h1>
     <h2 class="section-question">${questions[group]}</h2><p class="section-intro">${current ? '<strong>Think about the past 30 days.</strong> Rate each area from 1 = Never to 10 = For nearly every relevant task. Select N/A if the area is not part of your work.' : 'Consider both improving your use of existing tools and creating new tools. Rate each area from 1 = Not at all interested to 10 = Extremely interested.'}</p>
     <p class="rating-instruction">Each area needs an answer. Move a slider, enter a number, or select <strong>Confirm 5</strong> to choose its starting position. An untouched slider is unanswered.</p>
     <div class="rating-list">${domains.map(d => ratingCard(d, group)).join('')}</div>`;
 }
 function commentsStep() {
-  return `<p class="eyebrow">Questions 7 & 8 · Optional</p><h1 id="step-heading" tabindex="-1">Ideas to bring with you</h1><p class="section-intro">Have a project to share, or something else on your mind? You can also leave both questions blank.</p>
-    <div class="text-question"><label for="project"><span class="question-number">Question 7 · Optional</span>${questions.project}</label><p id="project-hint" class="field-hint">${projectInstruction}</p><textarea id="project" name="project" rows="6" aria-describedby="project-hint" autocomplete="off">${esc(answers.project)}</textarea></div>
-    <div class="text-question"><label for="comments"><span class="question-number">Question 8 · Optional</span>${questions.comments}</label><p id="comments-hint" class="field-hint">${commentsInstruction}</p><textarea id="comments" name="comments" rows="5" aria-describedby="comments-hint" autocomplete="off">${esc(answers.comments)}</textarea></div>
+  return `<p class="eyebrow">Questions 8 & 9 · Optional</p><h1 id="step-heading" tabindex="-1">Ideas to bring with you</h1><p class="section-intro">Have a project to share, or something else on your mind? You can also leave both questions blank.</p>
+    <div class="text-question"><label for="project"><span class="question-number">Question 8 · Optional</span>${questions.project}</label><p id="project-hint" class="field-hint">${projectInstruction}</p><textarea id="project" name="project" rows="6" aria-describedby="project-hint" autocomplete="off">${esc(answers.project)}</textarea></div>
+    <div class="text-question"><label for="comments"><span class="question-number">Question 9 · Optional</span>${questions.comments}</label><p id="comments-hint" class="field-hint">${commentsInstruction}</p><textarea id="comments" name="comments" rows="5" aria-describedby="comments-hint" autocomplete="off">${esc(answers.comments)}</textarea></div>
     <p class="privacy-reminder">Please do not include patient-identifying or confidential information.</p>`;
 }
 const optionLabel = (options, key) => { const o = options.find(o => o[0] === key); return o ? `${o[1]}${o[2] ? ': ' + o[2] : ''}` : 'Unanswered'; };
@@ -101,14 +101,15 @@ function profiles() {
 function editButton(target, label) { return sent ? '' : `<button type="button" class="text-button" data-action="edit" data-step="${target}"${sending ? ' disabled' : ''}>Edit ${label}</button>`; }
 function answerSummary() {
   if (isPost) return `<section class="answer-summary" aria-labelledby="answers-heading"><div class="summary-heading"><h2 id="answers-heading">Repeated self-reported measures</h2>${editButton(1, 'confidence')}</div><dl><div><dt>${questions.confidence}</dt><dd>${answers.confidence ? `${answers.confidence} — ${esc(confidenceOptions[answers.confidence-1])}` : 'Unanswered'}</dd></div></dl><div class="summary-edit-row">${editButton(2, 'future interests')}</div><div class="summary-heading"><h2>Hands-on work · New questions</h2>${editButton(3, 'hands-on work')}</div>${outputSummary(answers)}<div class="summary-heading"><h2>Email & collaboration</h2>${editButton(4, 'email & collaboration')}</div>${emailSummary(answers)}${collaborationSummary(answers)}</section>`;
-  return `<section class="answer-summary" aria-labelledby="answers-heading"><div class="summary-heading"><h2 id="answers-heading">Your answers</h2>${editButton(1, 'questions 1–4')}</div><dl>
+  return `<section class="answer-summary" aria-labelledby="answers-heading"><div class="summary-heading"><h2 id="answers-heading">Your answers</h2>${editButton(1, 'questions 1–5')}</div><dl>
     <div><dt>1. AI experience</dt><dd>${esc(optionLabel(experienceOptions, answers.experience))}</dd></div>
     <div><dt>2. Confidence</dt><dd>${answers.confidence} — ${esc(confidenceOptions[answers.confidence - 1])}</dd></div>
     <div><dt>3. Frequently used tools</dt><dd>${answers.tools.map(k => esc(toolOptions.find(o => o[0] === k)[1])).join('; ')}${answers.tools.includes('other') ? `<br>Other: ${esc(answers.other)}` : ''}</dd></div>
     <div><dt>4. Primary learning goal</dt><dd>${esc(optionLabel(goalOptions, answers.goal))}</dd></div>
+    <div><dt>5. ${questions.practiceWish}</dt><dd class="preserve-lines">${answers.practiceAiWish.trim() ? esc(answers.practiceAiWish) : 'Not provided'}</dd></div>
     </dl><div class="summary-edit-row">${editButton(2, 'current use')}${editButton(3, 'future interests')}</div>
-    <div class="summary-heading"><h2>Projects & comments</h2>${editButton(4, 'questions 7–8')}</div><dl>
-    <div><dt>7. Project or workflow</dt><dd class="preserve-lines">${esc(answers.project) || 'Not provided'}</dd></div><div><dt>8. Additional comments</dt><dd class="preserve-lines">${esc(answers.comments) || 'Not provided'}</dd></div></dl><div class="summary-heading"><h2>About you & email</h2>${editButton(5, 'participant details')}</div>${emailSummary(answers)}${demographicSummary(answers)}<div class="summary-heading"><h2>Collaboration · Optional</h2>${editButton(6, 'collaboration')}</div>${collaborationSummary(answers)}</section>`;
+    <div class="summary-heading"><h2>Projects & comments</h2>${editButton(4, 'questions 8–9')}</div><dl>
+    <div><dt>8. Project or workflow</dt><dd class="preserve-lines">${esc(answers.project) || 'Not provided'}</dd></div><div><dt>9. Additional comments</dt><dd class="preserve-lines">${esc(answers.comments) || 'Not provided'}</dd></div></dl><div class="summary-heading"><h2>About you & email</h2>${editButton(5, 'participant details')}</div>${emailSummary(answers)}${demographicSummary(answers)}<div class="summary-heading"><h2>Collaboration · Optional</h2>${editButton(6, 'collaboration')}</div>${collaborationSummary(answers)}</section>`;
 }
 function reviewStep() {
   return `<p class="eyebrow">${sent ? 'Survey complete' : 'Review & submit'}</p><h1 id="step-heading" tabindex="-1">${sent ? 'Thank you for sharing.' : 'Your AI toolkit, in perspective.'}</h1>
@@ -158,6 +159,7 @@ app.addEventListener('input', event => {
   if (el.name === 'rating') syncRating(el.dataset.group, el.dataset.key, Number(el.value), el);
   if (el.name === 'exact-rating') syncRating(el.dataset.group, el.dataset.key, el.value !== '' && isRating(Number(el.value)) ? Number(el.value) : null, el);
   if (['other', 'project', 'comments'].includes(el.name)) answers[el.name] = el.value;
+  if (el.name === 'practice_ai_wish') answers.practiceAiWish = el.value;
   if (el.name === 'participantEmail') answers.participantEmail = el.value;
   if (el.dataset.section && el.tagName !== 'SELECT' && el.type !== 'radio') answers[el.dataset.section][el.dataset.key] = el.type === 'checkbox' ? el.checked : el.value;
 });

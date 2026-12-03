@@ -6,13 +6,13 @@ Local preview: `npm start`, then open **http://127.0.0.1:4181/survey/**. Run `np
 
 Email is optional. Participants should use the same address in both surveys for private response linking. Course follow-up and collaboration contact permissions are separate and start unchecked. Email is excluded from profile printouts. No invitations or follow-up emails are sent automatically.
 
-Follow [DEPLOYMENT.md](DEPLOYMENT.md) to upload and publish this project. The configured public Formspree endpoint is retained in `config.js`; change it there if this survey should use a separate form. This package has not been deployed by the update.
+Follow [DEPLOYMENT.md](DEPLOYMENT.md) to upload and publish this project. The configured public Formspree endpoint is retained in `config.js`; change it there if this survey should use a separate form. Publication status is shown in the destination repository’s Actions tab; extracting this package does not publish it.
 
 ## Full setup, privacy and evaluation documentation
 
 A static, mobile-friendly application for **Building Your AI Toolkit: A Hands-On AI Course for Surgeons**, delivered as **two independent GitHub Pages packages**, `ai-surgeons-pre-course` and `ai-surgeons-post-course`. Each package has its own `index.html` and can be deployed to its own repository. Participants open a regular URL without an account or app installation. [Course information](https://www.sages.org/course-info/?courseID=97).
 
-The application has no runtime dependencies, build step, custom backend, analytics, or private API credentials. All application assets are included and use relative URLs so they work at a GitHub Pages repository subpath. This update supplies source and local previews; it does not verify a live deployment or Formspree receipt.
+The application has no runtime dependencies, build step, custom backend, analytics, or private API credentials. All application assets are included and use relative URLs so they work at a GitHub Pages repository subpath. This delivery supplies source and local previews. See [VERIFICATION.md](VERIFICATION.md) for the validation record; live Formspree receipt remains unverified.
 
 ## Preview and checks
 
@@ -75,12 +75,12 @@ GitHub Pages requires no Node server. Each standalone survey uses `index.html` a
 
 ## Content and data model
 
-The original supplied source was `AI_for_Surgeons_Pre_Course_Survey.docx`; no PDF or sketch was supplied. The existing eight pre-course questions, choices, examples, and anchors are preserved, including the existing **past 30 days** timeframe for Q5. The circular profiles follow the original prompt's five-spoke description. New wording and choices are proposals for director review, documented in [SURVEY_REVIEW.md](SURVEY_REVIEW.md).
+The original supplied source was `AI_for_Surgeons_Pre_Course_Survey.docx`; no PDF or sketch was supplied. The existing eight pre-course questions, choices, examples, and anchors are preserved, including the existing **past 30 days** timeframe for current-use Q6 (formerly Q5). The circular profiles follow the original prompt's five-spoke description. New wording and choices are proposals for director review, documented in [SURVEY_REVIEW.md](SURVEY_REVIEW.md).
 
-- Edit `survey-data.js` for the course title/link, original questions, new demographic/output choices, domain examples, colors, `PRE_SURVEY_VERSION`, and `POST_SURVEY_VERSION`. These versions are `ai-surgeons-pre-course-3.0` and `ai-surgeons-post-course-2.0`; `SURVEY_VERSION` remains a pre-course compatibility alias. Increase the affected version when survey meaning or response coding changes. Keep shared measures consistent across both packages when releasing updates.
+- Edit `survey-data.js` for the course title/link, original questions, new demographic/output choices, domain examples, colors, `PRE_SURVEY_VERSION`, and `POST_SURVEY_VERSION`. These versions are `ai-surgeons-pre-course-3.1` and `ai-surgeons-post-course-2.0`; `SURVEY_VERSION` remains a pre-course compatibility alias. Increase the affected version when survey meaning or response coding changes. Keep shared measures consistent across both packages when releasing updates.
 - `model.js` defines initial answers, validation, payload field names, and submission. Keep stable keys when editing display wording. Changing keys or scales requires coordinated changes to validation, exports, and meaningful tests.
 - `app.js` implements separate guided flows according to the HTML entry point; `sections.js` contains new section controls/instructions; `charts.js` renders radial profiles; `styles.css` includes mobile and print layouts. Keep asset imports relative.
-- Pre-course Q1–Q6 remain required. Q5 ratings are integers 1–10 or explicit `"N/A"`; Q6 ratings are integers 1–10. Unconfirmed slider positions remain unanswered. Q7–Q8, all demographics, participant email, course follow-up permission, and the entire collaboration section are optional.
+- Pre-course Questions 1–4 and 6–7 are required. New Question 5, practice AI wish, is optional and uses a five-row multiline field on Your Starting Point. Current-use Q6 retains integer 1–10 ratings or explicit `"N/A"`; future-interest Q7 retains integer 1–10 ratings. Unconfirmed slider positions remain unanswered. Q8–Q9, all demographics, participant email, course follow-up permission, and collaboration remain optional.
 - Post-course repeats pre-course confidence and future-interest wording/scales exactly. Output type(s), status, and work mode are required with explicit no-output/not-applicable options. Activity description, next steps, support needs, feedback, email, follow-up permission, and collaboration are optional. Selecting an Other output requires its description. Immediate post-course does not repeat past-30-days use or infer a change in it.
 - Profiles describe independent self-reported measures. The app does not calculate competence, causal effects, improvement from use versus interest, or overall AI aptitude.
 
@@ -100,4 +100,12 @@ For private completion tracking, directors can compare eligible pre/post receipt
 
 Directors access responses in the configured form's **Submissions** tab in Formspree and through the form's configured notifications. CSV/JSON export availability depends on the Formspree plan. See [Formspree export instructions](https://help.formspree.io/articles/form-and-project-settings/exporting-submissions/).
 
-**Before launch, perform an end-to-end submission of each survey from its final published URL using clearly labeled synthetic responses.** Check confirmation, type/timepoint/version, ID/timestamp, optional email/skipping and normalization, both independent contact permissions, original ratings including a pre-course N/A, demographics, private collaboration fields, all post-course outputs, spam inbox, dashboard receipt, and intended notification delivery. Check each package's selected endpoint and failure/retry flow. Neither standalone project has been deployed by this update, and no live Formspree receipt or notification delivery has been tested. Local and mocked tests cannot establish those results.
+**Before launch, perform an end-to-end submission of each survey from its final published URL using clearly labeled synthetic responses.** Check confirmation, type/timepoint/version, ID/timestamp, optional email/skipping and normalization, both independent contact permissions, original ratings including a pre-course N/A, demographics, private collaboration fields, all post-course outputs, spam inbox, dashboard receipt, and intended notification delivery. Check each package's selected endpoint and failure/retry flow. No live Formspree receipt or notification delivery has been tested. Local and mocked tests cannot establish those results.
+
+## Latest pre-course additions and deployment repair
+
+Pre-course 3.1 adds optional Question 5, “What’s one thing in your practice you wish AI could take off your plate?”, with the requested italic helper and `practice_ai_wish` payload. Existing current-use/future-interest/project/comments questions are visibly numbered 6/7/8/9; their wording, choices, scales and existing payload keys are unchanged.
+
+The existing practice-setting question is updated in place with seven choices. Canonical `practice_setting` and `practice_setting_other` fields are provided alongside legacy `demographic_practice_setting` and `demographic_setting_other` aliases. These are duplicate representations of one question, not separate measures. Other text is blank unless Other is selected. See the data dictionary for the revised categories and historical-version handling.
+
+The Pages workflow publishes `sections.js` with the other assets and uses one artifact name containing the run ID and attempt, shared by upload and deploy. Rerunning the single deployment job therefore creates a distinct artifact instead of selecting earlier attempts. Configure/upload/deploy use current Node 24-compatible action versions.

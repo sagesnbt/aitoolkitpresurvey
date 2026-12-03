@@ -6,7 +6,7 @@ This describes the JSON payloads built by `model.js` using the choices in `surve
 
 | Entry point | `survey_version` | `survey_type` | `timepoint` |
 | --- | --- | --- | --- |
-| Pre-course package `index.html` | `ai-surgeons-pre-course-3.0` | `pre_course` | `pre_course` |
+| Pre-course package `index.html` | `ai-surgeons-pre-course-3.1` | `pre_course` | `pre_course` |
 | Post-course package `index.html` | `ai-surgeons-post-course-2.0` | `post_course` | `immediate_post_course` |
 
 The eight original pre-course items retain their existing wording and meaning. Pre-course 3.0/post-course 2.0 replace the earlier participant-code scheme with optional participant email and a separate course follow-up permission. Demographics remain pre-course only; collaboration remains optional in both. Earlier code-based exports cannot automatically pair with this scheme. Record historical versions separately rather than repurposing collaboration emails or guessing matches. The editable shared source also retains `post.html` for development; each standalone delivery opens at its own root `index.html`.
@@ -14,7 +14,7 @@ The eight original pre-course items retain their existing wording and meaning. P
 - Numeric scales remain JSON numbers. Categorical keys and optional free text are strings. Checkboxes produce arrays; permission is a boolean.
 - Optional blank text or single-select answers are `""`, not `null`. Submitted required ratings are never `null`; in-memory unanswered slider state is `null` and cannot pass submission validation.
 - A field omitted because it belongs only to the other survey type is structurally absent, not a participant's refusal. Conditional collaboration details are absent unless Yes/Maybe is selected.
-- `prefer_not_to_answer`, `not_applicable`, `no_output_yet`, and Q5 literal `"N/A"` are substantive explicit categories, not blank or zero.
+- `prefer_not_to_answer`, `not_applicable`, `no_output_yet`, and current-use Q6 literal `"N/A"` are substantive explicit categories, not blank or zero.
 - Text values are trimmed. Inactive Other/self-description values are sent as `""`, so hidden stale text is not exported. No chart coordinates or images are submitted.
 
 ## Fields shared by both surveys
@@ -63,8 +63,8 @@ These fields are omitted from post-course payloads.
 | `primary_learning_goal_key` | String; `optimize_existing` or `explore_build` | Required binary higher-priority goal |
 | `primary_learning_goal` | String | Readable goal label plus its description |
 | `current_use_<domain>` | Five fields; integer 1–10 or literal string `"N/A"` | Required numeric response or N/A for each domain; refers to past 30 days. `1 = Never`, `10 = For nearly every relevant task` |
-| `project_description` | String | Optional original Q7 project/workflow response; `""` if skipped |
-| `additional_comments` | String | Optional original Q8 response; `""` if skipped |
+| `project_description` | String | Optional project/workflow response, visible Q8 (originally Q7); `""` if skipped |
+| `additional_comments` | String | Optional additional response, visible Q9 (originally Q8); `""` if skipped |
 
 Tool labels are ChatGPT; Claude; Google Gemini; Microsoft Copilot; GitHub Copilot; Cursor; OpenEvidence; Doximity’s AI tools; Institution-specific AI tools, including those integrated into your electronic medical record (EMR); Other — please specify; and the exclusive no-recent-use label above. A nonselected tool is not evidence of never having used it.
 
@@ -79,11 +79,11 @@ All fields are optional strings with `""` for a skipped question. The entire dem
 | `demographic_professional_role` | `resident`, `fellow`, `attending_surgeon`, `medical_student`, `retired_surgeon`, `other`, `prefer_not_to_answer` |
 | `demographic_practice_years` | `still_in_training`, `under_5`, `5_9`, `10_19`, `20_29`, `30_plus`, `not_applicable`, `prefer_not_to_answer` |
 | `demographic_surgical_specialty` | `general_surgery`, `minimally_invasive_bariatric`, `colorectal`, `surgical_oncology`, `breast_endocrine`, `cardiothoracic`, `vascular`, `pediatric`, `transplant`, `trauma_acute_care`, `urology`, `orthopaedic`, `neurosurgery`, `plastic`, `otolaryngology`, `other`, `not_yet_specialized`, `prefer_not_to_answer` |
-| `demographic_practice_setting` | `academic`, `community`, `mixed`, `other`, `not_applicable`, `prefer_not_to_answer` |
+| `demographic_practice_setting` | Compatibility alias of `practice_setting`; current keys: `academic`, `community`, `private_practice`, `mixed`, `other`, `not_in_clinical_practice`, `prefer_not_to_answer` |
 | `demographic_gender_description` | Optional free text when gender is `self_describe`; `""` otherwise |
 | `demographic_role_other` | Optional free text when professional role is `other`; `""` otherwise |
 | `demographic_specialty_other` | Optional free text when specialty is `other`; `""` otherwise |
-| `demographic_setting_other` | Optional free text when practice setting is `other`; `""` otherwise |
+| `demographic_setting_other` | Compatibility alias of `practice_setting_other`; optional free text only for Other, `""` otherwise |
 
 No date of birth, employer name, or exact location is requested. Combinations of demographic categories may still identify someone in a small cohort.
 
@@ -132,3 +132,15 @@ Use only unique valid normalized-email pairs with one eligible response at each 
 Email identifies responses and is not stored persistently in the browser or placed in URLs. Keep it in a restricted linkage/contact file and replace it with a random analysis ID in the analysis dataset. Do not publish emails, linkage files, contact fields, or identifiable free text. See [EVALUATION_PLAN.md](EVALUATION_PLAN.md) for duplicate handling and careful summaries.
 
 The pre-course checkbox requests the post-course survey and course follow-up; the post-course checkbox requests future follow-up about this course. Entered email without a checked box does not authorize these emails. Keep permission evidence with its source submission/timepoint. Do not automatically treat a later unchecked box as an opt-out that overwrites a prior opt-in, or treat a prior opt-in as permission for unrelated purposes; use a documented team process for reconciliation and withdrawals. Neither this permission nor collaboration contact permission is research consent or permission for public sharing. The app collects these choices but sends no invitations, reminders, or follow-up emails automatically.
+
+## Pre-course 3.1 additions and visible numbering
+
+| Field | Type / values | Interpretation |
+| --- | --- | --- |
+| `practice_ai_wish` | Optional trimmed string; internal newlines preserved; `""` if skipped | New visible Q5 on Your Starting Point: “What’s one thing in your practice you wish AI could take off your plate?” No numeric rating or score |
+| `practice_setting` | Optional string: `academic`, `community`, `private_practice`, `mixed`, `other`, `not_in_clinical_practice`, `prefer_not_to_answer`; `""` if skipped | One revised single-select practice-setting question on About You & Email |
+| `practice_setting_other` | Optional trimmed string for Other; `""` otherwise | Empty is allowed even when Other is selected; inactive stale text is not sent |
+
+Practice-setting labels in order: Academic / university-based; Community-based; Private practice; Mixed practice settings; Other — please specify; Not currently in clinical practice; Prefer not to answer. The internal `demographics.practice_setting` and `demographics.setting_other` keys are retained. The canonical fields mirror the legacy `demographic_practice_setting` / `demographic_setting_other` fields; do not count aliases as additional questions or responses. Historical `not_applicable` is a broader old category and must not be silently recoded as the new `not_in_clinical_practice` category. Use version-aware reporting. These new fields are absent from post-course payloads.
+
+Visible pre-course numbering: 1 experience; 2 confidence; 3 tools; 4 primary goal; 5 practice AI wish; 6 current use (formerly 5); 7 future interests (formerly 6); 8 project/workflow (formerly 7); 9 additional comments (formerly 8). Existing original response keys remain unchanged. Pre-course 3.1 adds the optional narrative and revised setting categories; post-course remains 2.0 with unchanged measures.

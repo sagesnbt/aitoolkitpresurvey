@@ -1,12 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createAnswers } from '../model.js';
-import { demographicFields } from '../survey-data.js';
+import { demographicFields, questions, practiceWishInstruction } from '../survey-data.js';
 import { REQUIRE_PARTICIPANT_EMAIL } from '../config.js';
 import {
   escapeHtml, participantEmailMarkup, demographicsMarkup, collaborationMarkup,
   collaborationDetailsMarkup, collaborationSummary, demographicSummary,
-  outputControlsMarkup, outputsMarkup, outputSummary, emailSummary
+  outputControlsMarkup, outputsMarkup, outputSummary, emailSummary, practiceWishMarkup
 } from '../sections.js';
 
 function inputById(markup, id) {
@@ -14,6 +14,73 @@ function inputById(markup, id) {
 }
 const attribute = (tag, name) => new RegExp(`\\s${name}(?:\\s|=|>)`).test(tag);
 const unsafe = `"><img src=x onerror=alert(1)>&'`;
+
+test('practice-wish template provides one optional labeled five-row question with italic helper text', () => {
+  const markup = practiceWishMarkup(createAnswers());
+  const textarea = markup.match(/<textarea\b[^>]*id="practice-ai-wish"[^>]*>/)?.[0];
+  assert.ok(textarea);
+  assert.match(textarea, /name="practice_ai_wish"/);
+  assert.match(textarea, /rows="5"/);
+  assert.equal(attribute(textarea, 'required'), false);
+  assert.match(textarea, /aria-describedby="practice-ai-wish-hint"/);
+  assert.equal([...markup.matchAll(/<label\b[^>]*for="practice-ai-wish"/g)].length, 1);
+  assert.equal(markup.split(questions.practiceWish).length - 1, 1);
+  assert.match(markup, /Question 5 · Optional/);
+  assert.ok(markup.includes(`<em>${practiceWishInstruction}</em>`));
+  assert.match(markup, /id="practice-ai-wish-hint"/);
+  assert.match(markup, /<textarea[^>]*><\/textarea>/);
+});
+
+test('practice-wish text is escaped without losing multiline content or changing the answer', () => {
+  const answers = createAnswers();
+  answers.practiceAiWish = `First synthetic line\n\n${unsafe}`;
+  const original = answers.practiceAiWish;
+  const markup = practiceWishMarkup(answers);
+  const content = markup.match(/<textarea\b[^>]*>([\s\S]*?)<\/textarea>/)?.[1];
+  assert.equal(content, escapeHtml(original));
+  assert.doesNotMatch(markup, /<img\b/);
+  assert.equal(answers.practiceAiWish, original);
+});
+
+test('practice-setting controls use canonical names, stable label targets, optional blank default, and one choice control', () => {
+  const answers = createAnswers();
+  const markup = demographicsMarkup(answers, {});
+  const setting = markup.match(/<select\b[^>]*id="demographic_practice_setting"[^>]*>[\s\S]*?<\/select>/)?.[0];
+  assert.ok(setting);
+  assert.match(setting, /name="practice_setting"/);
+  assert.match(setting, /data-key="practice_setting"/);
+  assert.equal(attribute(setting.match(/<select[^>]*>/)[0], 'required'), false);
+  assert.match(setting, /<option value="">Skip this question<\/option>/);
+  assert.doesNotMatch(setting, /\sselected(?:\s|>)/);
+  assert.equal([...markup.matchAll(/<select\b[^>]*name="practice_setting"/g)].length, 1);
+  assert.match(markup, /<label for="demographic_practice_setting">Which option best describes your current practice setting\?/);
+  const other = inputById(markup, 'demographic_setting_other');
+  assert.match(other, /name="practice_setting_other"/);
+  assert.equal(attribute(other, 'required'), false);
+  assert.match(markup, /<label for="demographic_setting_other">Other practice setting/);
+  assert.match(markup, /id="demographic-extra-practice_setting" hidden/);
+});
+
+test('practice-setting review shows one selected choice and optional Other detail row, including blank and inactive cases', () => {
+  const answers = createAnswers();
+  const prompt = demographicFields.find(field => field.key === 'practice_setting').label;
+  answers.demographics.practice_setting = 'other';
+  let summary = demographicSummary(answers);
+  assert.equal(summary.split(prompt).length - 1, 1);
+  assert.match(summary, /<dd[^>]*>Other — please specify<\/dd>/);
+  assert.match(summary, /<dt>Practice setting — Other details<\/dt><dd[^>]*>Not provided<\/dd>/);
+  answers.demographics.setting_other = unsafe;
+  summary = demographicSummary(answers);
+  assert.ok(summary.includes(escapeHtml(unsafe)));
+  assert.doesNotMatch(summary, /<img\b/);
+  answers.demographics.practice_setting = 'private_practice';
+  summary = demographicSummary(answers);
+  assert.match(summary, /<dd[^>]*>Private practice<\/dd>/);
+  assert.doesNotMatch(summary, /Practice setting — Other details|&lt;img/);
+  answers.demographics.practice_setting = '';
+  summary = demographicSummary(answers);
+  assert.doesNotMatch(summary, /Practice setting — Other details|&lt;img/);
+});
 
 test('collaboration permission starts unchecked, stays optional, and reflects deliberate opt-in', () => {
   const answers = createAnswers();

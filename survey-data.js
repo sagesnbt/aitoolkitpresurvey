@@ -1,4 +1,4 @@
-export const PRE_SURVEY_VERSION = 'ai-surgeons-pre-course-3.0';
+export const PRE_SURVEY_VERSION = 'ai-surgeons-pre-course-3.1';
 export const POST_SURVEY_VERSION = 'ai-surgeons-post-course-2.0';
 export const SURVEY_VERSION = PRE_SURVEY_VERSION;
 export const surveyVersion = (type = 'pre') => type === 'post' ? POST_SURVEY_VERSION : PRE_SURVEY_VERSION;
@@ -37,6 +37,7 @@ export const questions = {
   confidence: 'How confident are you in your ability to use AI tools effectively for professional tasks?',
   tools: 'Which AI tools have you used most frequently recently, for personal or professional purposes?',
   goal: 'Which learning goal is your higher priority for this course?',
+  practiceWish: 'What’s one thing in your practice you wish AI could take off your plate?',
   current: 'How frequently have you used AI in each of the following areas?',
   future: 'How interested are you in learning to use or build AI tools in each of the following areas?',
   project: 'Have you used or developed an AI tool, project, or workflow that you are proud of or that others could learn from?',
@@ -44,6 +45,7 @@ export const questions = {
 };
 export const projectInstruction = 'Optional. Briefly describe the problem you addressed, what you created or implemented, and any results. Please indicate whether you would be interested in sharing it during the course.';
 export const commentsInstruction = 'Optional. Please share any additional learning goals, topics you would like covered, or needs that would help you participate fully.';
+export const practiceWishInstruction = 'Think of something that makes you say, “There has to be a better way to do this.”';
 export const profileExplanation = 'These profiles show your current use and future learning interests. They are not a skills assessment or a measured post-course outcome.';
 
 // Proposed additions for course-director review. Original eight questions above are unchanged.
@@ -76,9 +78,10 @@ export const demographicFields = [
     ['otolaryngology', 'Otolaryngology'], ['other', 'Other'], ['not_yet_specialized', 'Not yet specialized'],
     ['prefer_not_to_answer', 'Prefer not to answer']
   ] },
-  { key: 'practice_setting', label: 'What best describes your practice setting?', otherKey: 'setting_other', otherWhen: 'other', options: [
-    ['academic', 'Academic'], ['community', 'Community'], ['mixed', 'Mixed academic and community'],
-    ['other', 'Other'], ['not_applicable', 'Not applicable'], ['prefer_not_to_answer', 'Prefer not to answer']
+  { key: 'practice_setting', label: 'Which option best describes your current practice setting?', otherKey: 'setting_other', otherWhen: 'other', options: [
+    ['academic', 'Academic / university-based'], ['community', 'Community-based'], ['private_practice', 'Private practice'],
+    ['mixed', 'Mixed practice settings'], ['other', 'Other — please specify'],
+    ['not_in_clinical_practice', 'Not currently in clinical practice'], ['prefer_not_to_answer', 'Prefer not to answer']
   ] }
 ];
 export const collaborationOptions = [['yes', 'Yes'], ['maybe', 'Maybe'], ['no', 'No']];
