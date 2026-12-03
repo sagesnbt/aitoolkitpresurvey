@@ -30,7 +30,7 @@ jobs:
       - name: Prepare public static assets
         run: |
           mkdir -p _site
-          cp index.html styles.css app.js config.js survey-data.js model.js charts.js favicon.svg _site/
+          cp index.html styles.css app.js sections.js config.js survey-data.js model.js charts.js favicon.svg _site/
           touch _site/.nojekyll
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
