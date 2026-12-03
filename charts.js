@@ -17,7 +17,7 @@ export function profileSvg(values, prefix, decorative = false) {
   }).join('');
   return `<svg class="profile-svg" viewBox="0 0 400 365" ${decorative ? 'aria-hidden="true"' : `role="img" aria-labelledby="${prefix}-title ${prefix}-desc"`}>
     <title id="${prefix}-title">${prefix === 'current' ? 'Where I am now: Current AI use' : 'Where I want to go: Future learning interests'}</title>
-    <desc id="${prefix}-desc">Five independent spokes with ratings from 1 to 10. Full ratings are listed in the table below. N/A leaves a spoke unfilled.</desc>
+    <desc id="${prefix}-desc">Five independent spokes with ratings from 1 to 10. Full ratings are listed in the table below. ${prefix === 'current' ? 'N/A leaves a spoke unfilled.' : 'Ratings describe future learning interests, not measured skill.'}</desc>
     ${guides}${spokes}<circle cx="200" cy="182" r="5" fill="#fff" stroke="#8b968c" stroke-width="1.5"/>
   </svg>`;
 }
